@@ -1,15 +1,24 @@
-import video_ingest
+from src.yt_video_ingest import process_youtube_url
 
 if __name__ == "__main__":
     url = input("Paste a YouTube URL: ")
- 
-    video_id = get_video_id(url)
 
-    details = get_video_details(url)
-    transcript = get_transcript(video_id)
-    save_data(video_id, details, transcript)
+    result = process_youtube_url(url)
 
-    print("Title:", details["title"])
-    print("Channel:", details["channel"])
-    print("Duration (sec):", details["duration_seconds"])
-    print("Transcript segments:", len(transcript))
+    if result["stage_failed"]:
+        err = result["error"]
+        print(f"\n[Failed at: {result['stage_failed']}] ({err['error_code']}) {err['reason']}")
+        exit()
+
+    print("\n" + "=" * 50)
+    print("        AI VIDEO ASSISTANT")
+    print("=" * 50)
+    print("✓ Video processed successfully\n")
+    print(f"Title      : {result['details']['title']}")
+    print(f"Channel    : {result['details']['channel']}")
+    print(f"Duration   : {result['details']['duration_seconds']}")
+    print(f"Transcript : {len(result['transcript'])} segments")
+    print(f"Saved File : {result['json_path']}")
+    print("=" * 50)
+    print("Phase 1 Completed Successfully")
+    print("=" * 50)
